@@ -133,9 +133,11 @@ if args.potential:
     X = np.genfromtxt("../data/infiltration_x_coords.csv", delimiter=',')
     Y = np.genfromtxt("../data/infiltration_y_coords.csv", delimiter=',')
 
+    
+
     for i in range(0, int(args.nfig) + 1):
         Z = np.genfromtxt(f"../results/u_{i}.csv", delimiter=',')
-        fig, ax = plt.subplots(1,1, figsize=(6,4))
+        fig, ax = plt.subplots(1,1, figsize=(8,4))
         cmap = plt.colormaps['inferno']
 
         #vmin=min_p, vmax=max_p, 
@@ -151,20 +153,21 @@ if args.potential:
 
         props = dict(boxstyle='round', facecolor='white', alpha=0.5)
 
-        plt.text(0.80, 1.10, f"Time = {(dt * n_out * i).numpy()[0]} s", transform=ax.transAxes, fontsize=14,
+        plt.text(0.80, 1.10, f"Time = {(dt * n_out * i).numpy()[0]:.1f} s", transform=ax.transAxes, fontsize=14,
                 verticalalignment='top', bbox=props)
         plt.tight_layout()
 
         plt.savefig(f"../plots/u_{i}_swe.png")
         plt.close()
+    
 
     images = []
     for i in range(0, int(args.nfig) + 1):
-        images.append(imageio.imread(f"../plots/u_{i}.png"))
+        images.append(imageio.imread(f"../plots/u_{i}_swe.png"))
         imageio.mimsave("../plots/malago_infiltration.mp4", images)
 
     for i in range(0, int(args.nfig) + 1):
-        os.remove(f"../plots/u_{i}.png")
+        os.remove(f"../plots/u_{i}_swe.png")
 
 if args.flux:
     X = np.genfromtxt("../data/infiltration_x_coords.csv", delimiter=',')[1:, 1:]
@@ -176,7 +179,7 @@ if args.flux:
     for i in range(0, int(args.nfig) + 1):
         Z = torch.tensor(np.genfromtxt(f"../results/u_{i}.csv", delimiter=','))
         grad_x, grad_y = calculate_grad(Z, dx, dy)
-        fig, ax = plt.subplots(1,1,  figsize=(6,4))
+        fig, ax = plt.subplots(1,1,  figsize=(8,4))
 
         q_x = - kappa_malago(Z[:-1, :-1]) * grad_x       # water flux in the x direction
         q_y = - kappa_malago(Z[:-1, :-1]) * (grad_y + 1) # water flux in the y direction. PLus one for gravity
@@ -184,17 +187,20 @@ if args.flux:
         #plt.title("Infiltration flux")
         ax.set_xlabel("Length (m)")
         ax.set_ylabel("Depth (m)")
+        props = dict(boxstyle='round', facecolor='white', alpha=0.5)
+        plt.text(0.80, 1.10, f"Time = {(dt * n_out * i).numpy()[0]:.1f} s", transform=ax.transAxes, fontsize=14,
+                        verticalalignment='top', bbox=props)
         plt.tight_layout()
-        plt.savefig(f"../plots/u_quiver_{i}_swe.png")
+        plt.savefig(f"../plots/u_quiver_{i}.png")
         plt.close()
 
         images = []
-    #for i in range(0, int(args.nfig) + 1):
-    #    images.append(imageio.imread(f"../plots/u_quiver_{i}.png"))
-    #    imageio.mimsave("../plots/malago_quiver.mp4", images)
+    for i in range(0, int(args.nfig) + 1):
+        images.append(imageio.imread(f"../plots/u_quiver_{i}.png"))
+        imageio.mimsave("../plots/malago_quiver.mp4", images)
 
-    #for i in range(0, int(args.nfig) + 1):
-    #    os.remove(f"../plots/u_quiver_{i}.png")
+    for i in range(0, int(args.nfig) + 1):
+        os.remove(f"../plots/u_quiver_{i}.png")
 
 
 if args.animate_comparison:
