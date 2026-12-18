@@ -14,6 +14,9 @@ from AI4Flood.swe_solver import AI4SWE
 import tomli as tomllib
 import argparse
 import AI4Flood.infiltration as infiltration 
+import os
+
+os.makedirs("../results", exist_ok=True) # create results folder if it doesn't already exist
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -21,7 +24,7 @@ parser.add_argument(
     type=str,
     action="store",
     help="name of the parameter file",
-    default="config.toml"
+    default="config_swe.toml"
 )
 
 parser.add_argument(
@@ -45,10 +48,10 @@ print(f"Running on device {device}")
 # # # ################################### # # #
 # create a torch constant
 
-dt = torch.tensor([config["parameters"]["dt"]], device=device) # timestep (s)
-dx = torch.tensor([config["parameters"]["dx"]], device=device) # spatial discretisation (m) (here it is 20cm)
-nx = torch.tensor([config["parameters"]["nx"]], device=device) # number of points in x direction
-ny = torch.tensor([config["parameters"]["ny"]], device=device) # number of points in y direction
+dt = torch.tensor([config["time"]["dt"]], device=device) # timestep (s)
+dx = torch.tensor([config["mesh"]["dx"]], device=device) # spatial discretisation (m) (here it is 20cm)
+nx = torch.tensor([config["mesh"]["nx"]], device=device) # number of points in x direction
+ny = torch.tensor([config["mesh"]["ny"]], device=device) # number of points in y direction
 
 # # # ################################### # # #
 # # # ######    Linear Filter      ###### # # #
@@ -83,8 +86,8 @@ wm = torch.reshape(wm,(1,1,3,3))
 
 #######################################################
 ################# Numerical parameters ################
-ntime = config["parameters"]["nt"]    # Time steps
-n_out = config["parameters"]["n_out"] # How often to save the results 
+ntime = config["time"]["nt"]    # Time steps
+n_out = config["IO"]["n_out"] # How often to save the results 
 nrestart = 0                # Last time step for restart
 ctime_old = 0               # Last ctime for restart
 mgsolver = True             # Multigrid solver for non-hydrostatic pressure 
@@ -158,7 +161,7 @@ print('Diagonal component:', diag)
 values_h = torch.zeros(input_shape, device=device)
 values_H = torch.zeros(input_shape, device=device)
 
-with open('data/full_domain.csv', 'r') as file:
+with open('../data/full_domain.csv', 'r') as file:
     mesh = np.genfromtxt(file, delimiter=',')
 
 mesh = mesh.reshape(ny,nx)
@@ -212,10 +215,10 @@ with torch.no_grad():
         print(f"Maximum depth is {np.max((values_h - values_h_initital).cpu().detach().numpy())}m") 
 
         if save_fig == True and itime % n_out == 0:
-            np.savetxt(f"results/{eta_filename}_{itime}.csv", (values_h - values_h_initital).cpu().detach().numpy()[0,0,:,:], delimiter=",")
-            np.savetxt(f"results/h_road_{itime}.csv", values_h.cpu().detach().numpy()[0,0,:,:], delimiter=",")
-            np.savetxt(f"results/u_{itime}.csv", (values_u).cpu().detach().numpy()[0,0,:,:], delimiter=",")
-            np.savetxt(f"results/v_{itime}.csv", (values_v).cpu().detach().numpy()[0,0,:,:], delimiter=",")
+            np.savetxt(f"../results/{eta_filename}_{itime}.csv", (values_h - values_h_initital).cpu().detach().numpy()[0,0,:,:], delimiter=",")
+            np.savetxt(f"../results/h_road_{itime}.csv", values_h.cpu().detach().numpy()[0,0,:,:], delimiter=",")
+            np.savetxt(f"../results/u_{itime}.csv", (values_u).cpu().detach().numpy()[0,0,:,:], delimiter=",")
+            np.savetxt(f"../results/v_{itime}.csv", (values_v).cpu().detach().numpy()[0,0,:,:], delimiter=",")
             
     end = time.time()
     print(f'Time to run simulation:{end-start}s')

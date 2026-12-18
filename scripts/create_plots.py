@@ -30,7 +30,7 @@ parser.add_argument(
     "--filename",
     action="store",
     help="whether to produce an animation of the water depth",
-    default="eta_infiltration"
+    default="eta_impervious"
 )
 
 parser.add_argument(
@@ -91,8 +91,8 @@ dy = depth / ny
 
 
 if args.animate:
-    X = np.genfromtxt("../data/x_coords.csv", delimiter=',')
-    Y = np.genfromtxt("../data/y_coords.csv", delimiter=',')
+    X = np.genfromtxt("../data/x_coords.csv", delimiter=',')[:-1, :-1]
+    Y = np.genfromtxt("../data/y_coords.csv", delimiter=',')[:-1, :-1]
 
     deepest_arrray = np.genfromtxt(f"../results/{args.filename}_{config['time']['nt']}.csv", delimiter=',')
     deepest = np.max(deepest_arrray)

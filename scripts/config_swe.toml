@@ -1,0 +1,15 @@
+### Configuration file for swe Malago road simulation
+
+[mesh]
+nx = 294           # number of elements in the x-direction
+ny = 302            # number of elements in the y-direction
+dx = 0.2           # spatial discretisation (m)
+
+[time]
+dt = 0.1          # timestep (s)
+T = 36          # total length of time (s)
+nt = 360         # total number of time-steps
+
+[IO]
+save_fig = true    # whether to save the results to be post-processed
+n_out = 1        # how often to save results (every n_out timesteps)

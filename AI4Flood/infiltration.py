@@ -2,7 +2,7 @@
 import numpy as np
 import torch
 
-indices = np.genfromtxt("data/rain_garden_indices.csv", delimiter=',')[2:, :2]
+indices = np.genfromtxt("../data/rain_garden_indices.csv", delimiter=',')[2:, :2]
 indices = indices.astype(np.int64)
 
 input_shape = (1, 1, 302, 294)
